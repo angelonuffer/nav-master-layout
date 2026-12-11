@@ -1,14 +1,12 @@
 <script lang="ts">
   let {
-    título = '',
-    'destaque-claro': destaqueClaro = '#f3f3f3'
+    título = ''
   }: {
     título?: string;
-    'destaque-claro'?: string;
   } = $props();
 </script>
 
-<main style={`--destaque-claro: ${destaqueClaro}`}>
+<main style="--destaque-claro: #edf3f8">
   <header class="barra-titulo">
     {#if título}
       <h1>{título}</h1>

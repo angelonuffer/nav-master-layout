@@ -4,5 +4,4 @@
 
 <BibliotecaLayout
   título="Demonstração | Biblioteca Layout"
-  destaque-claro="#edf3f8"
 />
