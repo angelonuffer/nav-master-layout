@@ -1,4 +1,6 @@
 <script lang="ts">
+  import '@fontsource-variable/inter';
+
   let {
     título = ''
   }: {
@@ -65,10 +67,20 @@
     margin: 8px;
     display: flex;
     flex-direction: column;
+    font-family: "Inter Variable", "Inter", Arial, Helvetica, sans-serif;
+    gap: 8px;
   }
 
   .barra-titulo {
     flex: 0 0 auto;
+  }
+
+  h1 {
+    margin: 0;
+    padding: 0.5rem 0;
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 600;
   }
 
   .conteudo {
