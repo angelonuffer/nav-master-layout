@@ -90,7 +90,7 @@
 
   .lista {
     flex: 0 0 20rem;
-    border-radius: 4px;
+    border-radius: 8px;
   }
 
   .item {
