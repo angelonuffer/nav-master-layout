@@ -1,1 +1,5 @@
-<h1>Demonstração | Biblioteca Layout</h1>
+<script lang="ts">
+  import BibliotecaLayout from './BibliotecaLayout.svelte';
+</script>
+
+<BibliotecaLayout título="Demonstração | Biblioteca Layout" />
