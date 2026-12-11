@@ -6,7 +6,7 @@
   } = $props();
 </script>
 
-<main style="--destaque-claro: #edf3f8">
+<main>
   <header class="barra-titulo">
     {#if título}
       <h1>{título}</h1>
@@ -28,6 +28,10 @@
 </main>
 
 <style lang="scss">
+  :root {
+    --destaque-claro: #edf3f8;
+  }
+
   :global(html),
   :global(body),
   :global(#app) {
