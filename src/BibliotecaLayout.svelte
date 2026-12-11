@@ -28,10 +28,6 @@
 </main>
 
 <style lang="scss">
-  :root {
-    --destaque-claro: #edf3f8;
-  }
-
   :global(html),
   :global(body),
   :global(#app) {
@@ -39,6 +35,28 @@
     height: 100%;
     margin: 0;
     overflow: hidden;
+  }
+
+  :global(body) {
+    background-color: #f0f0f0;
+  }
+
+  .lista {
+    background-color: #e0e0e0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+    }
+
+    :global(body) {
+      background-color: #1a1a1a;
+    }
+
+    .lista {
+      background-color: #202020;
+    }
   }
 
   main {
@@ -72,7 +90,6 @@
 
   .lista {
     flex: 0 0 20rem;
-    background-color: var(--destaque-claro);
     border-radius: 4px;
   }
 
