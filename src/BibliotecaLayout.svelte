@@ -4,6 +4,7 @@
   import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
   import BarraNavegação from './BarraNavegação.svelte';
   import Lista from './Lista.svelte';
+  import Item from './Item.svelte';
 
   let {
     título = '',
@@ -52,11 +53,6 @@
     índiceItemSelecionado = null;
   }
 
-  function atualizarCampo(campo: string, valor: string) {
-    if (itemSelecionado) {
-      itemSelecionado[campo] = valor;
-    }
-  }
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
@@ -85,22 +81,12 @@
         {direçãoSeção}
       />
     {/key}
-    <article class="item" class:detalhe-ativo={índiceItemSelecionado !== null}>
-      {#if itemSelecionado}
-        <form onsubmit={(event) => event.preventDefault()}>
-          {#each seções[índiceSelecionado]?.campos ?? [] as campo}
-            <label>
-              <span>{campo.rótulo}</span>
-              <input
-                type={campo.tipo === 'texto' ? 'text' : campo.tipo ?? 'text'}
-                value={itemSelecionado[campo.campo] ?? ''}
-                oninput={(event) => atualizarCampo(campo.campo, event.currentTarget.value)}
-              />
-            </label>
-          {/each}
-        </form>
-      {/if}
-    </article>
+    <Item
+      item={itemSelecionado}
+      campos={seções[índiceSelecionado]?.campos ?? []}
+      ativo={índiceItemSelecionado !== null}
+      {corPrimária}
+    />
   </div>
 </main>
 
@@ -118,10 +104,6 @@
     background-color: #eee;
   }
 
-  .item input {
-    background-color: #ddd;
-  }
-
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
@@ -131,9 +113,6 @@
       background-color: #111;
     }
 
-    .item input {
-      background-color: #222;
-    }
   }
 
   main {
@@ -166,50 +145,8 @@
     gap: 8px;
   }
 
-  .item {
-    min-width: 0;
-  }
-
   .botao-voltar {
     display: none;
-  }
-
-  .item {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .item form {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .item label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .item label span {
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .item input {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 42px;
-    border-width: 0px;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font: inherit;
-  }
-
-  .item input:focus,
-  .item input:focus-visible {
-    border: 2px solid var(--cor-primaria);
-    outline: none;
   }
 
   @media (max-width: 700px) {
@@ -257,18 +194,6 @@
     .conteudo {
       gap: 0;
       min-height: 0;
-    }
-
-    .item {
-      display: none;
-      width: 100%;
-      padding: 8px 12px 12px;
-      box-sizing: border-box;
-      overflow-y: auto;
-    }
-
-    .item.detalhe-ativo {
-      display: block;
     }
 
   }
