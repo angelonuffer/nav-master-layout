@@ -6,7 +6,8 @@
   let {
     título = '',
     seções = [],
-    'seção-selecionada': seçãoSelecionada = ''
+    'seção-selecionada': seçãoSelecionada = '',
+    'cor-primária': corPrimária = '#6366f1'
   }: {
     título?: string;
     seções?: {
@@ -14,12 +15,13 @@
       ícone: string;
     }[];
     'seção-selecionada'?: string;
+    'cor-primária'?: string;
   } = $props();
 
   const ícones = icons as unknown as Record<string, Component>;
 </script>
 
-<main>
+<main style={`--cor-primaria: ${corPrimária}`}>
   <header class="barra-titulo">
     {#if título}
       <h1>{título}</h1>
@@ -164,7 +166,7 @@
     width: 3px;
     height: 1.5rem;
     border-radius: 999px;
-    background-color: #6366f1;
+    background-color: var(--cor-primaria);
   }
 
   .botao-secao::after {

@@ -11,5 +11,6 @@
     { título: 'Jogos', ícone: 'Gamepad' },
   ]}
   seção-selecionada="Músicas"
+  cor-primária="#6366f1"
 >
 </BibliotecaLayout>
