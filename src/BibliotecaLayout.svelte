@@ -2,6 +2,7 @@
   import '@fontsource-variable/inter';
   import type { Component } from 'svelte';
   import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
+  import BarraNavegação from './BarraNavegação.svelte';
 
   let {
     título = '',
@@ -39,42 +40,8 @@
       : seções[índiceSelecionado]?.itens?.[índiceItemSelecionado] ?? null
   );
 
-  let navegação: HTMLElement | null = $state(null);
-  let posiçãoIndicadorMobile = $state(0);
-
-  function atualizarPosiçãoIndicador() {
-    if (!navegação) return;
-
-    const botãoSelecionado = navegação.querySelector<HTMLButtonElement>(
-      '.botao-secao.selecionada'
-    );
-    if (!botãoSelecionado) return;
-
-    const posiçãoNavegação = navegação.getBoundingClientRect();
-    const posiçãoBotão = botãoSelecionado.getBoundingClientRect();
-    posiçãoIndicadorMobile =
-      posiçãoBotão.left - posiçãoNavegação.left + posiçãoBotão.width / 2;
-  }
-
-  $effect(() => {
-    índiceSelecionado;
-    seçãoSelecionada;
-
-    requestAnimationFrame(atualizarPosiçãoIndicador);
-
-    const observador = new ResizeObserver(atualizarPosiçãoIndicador);
-    if (navegação) observador.observe(navegação);
-    window.addEventListener('resize', atualizarPosiçãoIndicador);
-
-    return () => {
-      observador.disconnect();
-      window.removeEventListener('resize', atualizarPosiçãoIndicador);
-    };
-  });
-
-  function selecionarSeção(títuloSeção: string) {
+  function selecionarSeção(títuloSeção: string, novoÍndice: number) {
     const índiceAnterior = índiceSelecionado;
-    const novoÍndice = seções.findIndex((seção) => seção.título === títuloSeção);
     direçãoSeção = novoÍndice >= índiceAnterior ? 'próxima' : 'anterior';
     seçãoSelecionada = títuloSeção;
     índiceItemSelecionado = null;
@@ -104,33 +71,12 @@
   </header>
 
   <div class="conteudo">
-    <nav class="navegacao" bind:this={navegação}>
-      <span
-        class="indicador-secao"
-        style={`--posicao-secao-vertical: ${10 + índiceSelecionado * 52}px; --posicao-indicador-mobile: ${posiçãoIndicadorMobile}px`}
-        aria-hidden="true"
-      ></span>
-      {#each seções as seção}
-        {@const Ícone = seção.ícone}
-        <button
-          type="button"
-          class="botao-secao"
-          class:selecionada={seção.título === seçãoSelecionada}
-          onclick={() => selecionarSeção(seção.título)}
-          aria-label={seção.título}
-          aria-current={seção.título === seçãoSelecionada ? 'page' : undefined}
-          data-título={seção.título}
-        >
-          {#if Ícone}
-            <Ícone
-              size={20}
-              weight={seção.título === seçãoSelecionada ? 'fill' : 'regular'}
-            />
-          {/if}
-          <span class="rótulo-secao">{seção.título}</span>
-        </button>
-      {/each}
-    </nav>
+    <BarraNavegação
+      {seções}
+      bind:seçãoSelecionada
+      {corPrimária}
+      aoSelecionar={selecionarSeção}
+    />
     {#key seçãoSelecionada}
       <section
         class="lista"
@@ -188,8 +134,6 @@
   }
 
   .lista,
-  .botao-secao.selecionada,
-  .botao-secao:hover,
   .item input {
     background-color: #ddd;
   }
@@ -197,10 +141,6 @@
   .item-lista:hover,
   .item-lista.selecionado {
     background-color: #ccc;
-  }
-
-  .botao-secao::after {
-    background-color: #bbb;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -213,8 +153,6 @@
     }
 
     .lista,
-    .botao-secao.selecionada,
-    .botao-secao:hover,
     .item input {
       background-color: #222;
     }
@@ -224,9 +162,6 @@
       background-color: #333;
     }
 
-    .botao-secao::after {
-      background-color: #444;
-    }
   }
 
   main {
@@ -259,120 +194,16 @@
     gap: 8px;
   }
 
-  .navegacao,
   .lista,
   .item {
     min-width: 0;
-  }
-
-  .navegacao {
-    position: relative;
-    z-index: 30;
-    flex: 0 0 2.75rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-
-  .rótulo-secao {
-    display: none;
   }
 
   .botao-voltar {
     display: none;
   }
 
-  .indicador-secao {
-    position: absolute;
-    left: -4px;
-    top: var(--posicao-secao-vertical);
-    z-index: 1;
-    width: 3px;
-    height: 1.5rem;
-    border-radius: 999px;
-    background-color: var(--cor-primaria);
-    transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .botao-secao {
-    position: relative;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition:
-      background-color 160ms ease,
-      transform 160ms ease,
-      box-shadow 160ms ease;
-  }
-
-  .botao-secao :global(svg) {
-    transition: transform 160ms ease;
-  }
-
-  .botao-secao.selecionada {
-    color: var(--cor-primaria);
-  }
-
-  .botao-secao.selecionada :global(svg) {
-    transform: scale(1.12);
-  }
-
-  .botao-secao:hover,
-  .botao-secao:focus-visible {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgb(0 0 0 / 12%);
-  }
-
-  .botao-secao:hover :global(svg),
-  .botao-secao:focus-visible :global(svg) {
-    transform: scale(1.08);
-  }
-
-  .botao-secao::after {
-    content: attr(data-título);
-    position: absolute;
-    left: calc(100% + 8px);
-    top: 50%;
-    z-index: 10;
-    transform: translate(-4px, -50%);
-    width: max-content;
-    max-width: 12rem;
-    padding: 0.375rem 0.5rem;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 140ms ease,
-      transform 140ms ease;
-  }
-
-  .botao-secao:hover::after,
-  .botao-secao:focus-visible::after {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
-
-  .botao-secao:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .indicador-secao,
-    .botao-secao,
-    .botao-secao :global(svg),
-    .botao-secao::after,
     .item-lista,
     .lista {
       transition: none;
@@ -558,71 +389,6 @@
       min-height: 0;
     }
 
-    .navegacao {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 20;
-      height: calc(64px + env(safe-area-inset-bottom));
-      flex: none;
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: space-around;
-      gap: 0;
-      padding: 6px 8px env(safe-area-inset-bottom);
-      box-sizing: border-box;
-      background: #eee;
-      border-top: 1px solid rgb(0 0 0 / 8%);
-    }
-
-    .indicador-secao {
-      display: block;
-      left: var(--posicao-indicador-mobile);
-      top: 0;
-      width: 24px;
-      height: 3px;
-      border-radius: 0 0 999px 999px;
-      transform: translateX(-50%);
-      transition:
-        left 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        top 160ms ease;
-      box-shadow: 0 2px 8px color-mix(in srgb, var(--cor-primaria) 55%, transparent);
-    }
-
-    .botao-secao {
-      width: 25%;
-      height: 52px;
-      flex-direction: column;
-      gap: 3px;
-      border-radius: 10px;
-      color: inherit;
-      transition:
-        background-color 160ms ease,
-        color 160ms ease,
-        transform 160ms ease;
-    }
-
-    .botao-secao.selecionada {
-      color: var(--cor-primaria);
-    }
-
-    .botao-secao:hover,
-    .botao-secao:focus-visible {
-      transform: none;
-      box-shadow: none;
-    }
-
-    .botao-secao::after {
-      display: none;
-    }
-
-    .rótulo-secao {
-      display: block;
-      font-size: 0.6875rem;
-      line-height: 1rem;
-    }
-
     .lista {
       flex: 1 1 auto;
       width: 100%;
@@ -667,19 +433,12 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      .navegacao {
-        background: #111;
-        border-top-color: rgb(255 255 255 / 8%);
-      }
-
       .item-lista {
         border-bottom-color: rgb(255 255 255 / 8%);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .indicador-secao,
-      .botao-secao,
       .item-lista,
       .lista {
         transition: none;
