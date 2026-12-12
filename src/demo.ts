@@ -6,6 +6,6 @@ export default {
     { título: 'Séries', ícone: 'Tv' },
     { título: 'Jogos', ícone: 'Gamepad' },
   ],
-  'seção-selecionada': 'Músicas',
-  'cor-primária': '#6366f1',
+  seçãoSelecionada: 'Músicas',
+  corPrimária: '#6366f1',
 };

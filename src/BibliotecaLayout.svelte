@@ -6,16 +6,16 @@
   let {
     título = '',
     seções = [],
-    'seção-selecionada': seçãoSelecionada = '',
-    'cor-primária': corPrimária = '#6366f1'
+    seçãoSelecionada = '',
+    corPrimária = '#6366f1'
   }: {
     título?: string;
     seções?: {
       título: string;
       ícone: string;
     }[];
-    'seção-selecionada'?: string;
-    'cor-primária'?: string;
+    seçãoSelecionada?: string;
+    corPrimária?: string;
   } = $props();
 
   const ícones = icons as unknown as Record<string, Component>;
