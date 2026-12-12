@@ -167,6 +167,25 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .botao-secao :global(svg) {
+    transition: transform 160ms ease;
+  }
+
+  .botao-secao:hover,
+  .botao-secao:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgb(0 0 0 / 12%);
+  }
+
+  .botao-secao:hover :global(svg),
+  .botao-secao:focus-visible :global(svg) {
+    transform: scale(1.08);
   }
 
   .botao-secao.selecionada::before {
@@ -185,7 +204,7 @@
     left: calc(100% + 8px);
     top: 50%;
     z-index: 10;
-    transform: translateY(-50%);
+    transform: translate(-4px, -50%);
     width: max-content;
     max-width: 12rem;
     padding: 0.375rem 0.5rem;
@@ -194,12 +213,15 @@
     line-height: 1rem;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 100ms ease;
+    transition:
+      opacity 140ms ease,
+      transform 140ms ease;
   }
 
   .botao-secao:hover::after,
   .botao-secao:focus-visible::after {
     opacity: 1;
+    transform: translate(0, -50%);
   }
 
   .botao-secao:focus-visible {
