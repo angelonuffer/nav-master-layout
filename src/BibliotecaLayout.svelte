@@ -19,6 +19,9 @@
   } = $props();
 
   const ícones = icons as unknown as Record<string, Component>;
+  let índiceSelecionado = $derived(
+    Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0)
+  );
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
@@ -30,6 +33,11 @@
 
   <div class="conteudo">
     <nav class="navegacao">
+      <span
+        class="indicador-secao"
+        style={`top: ${10 + índiceSelecionado * 52}px`}
+        aria-hidden="true"
+      ></span>
       {#each seções as seção}
         {@const Ícone = ícones[seção.ícone]}
         <button
@@ -147,11 +155,23 @@
   }
 
   .navegacao {
+    position: relative;
     flex: 0 0 2.75rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .indicador-secao {
+    position: absolute;
+    left: -4px;
+    z-index: 1;
+    width: 3px;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: var(--cor-primaria);
+    transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .botao-secao {
@@ -177,6 +197,10 @@
     transition: transform 160ms ease;
   }
 
+  .botao-secao.selecionada :global(svg) {
+    transform: scale(1.12);
+  }
+
   .botao-secao:hover,
   .botao-secao:focus-visible {
     transform: translateY(-2px);
@@ -186,16 +210,6 @@
   .botao-secao:hover :global(svg),
   .botao-secao:focus-visible :global(svg) {
     transform: scale(1.08);
-  }
-
-  .botao-secao.selecionada::before {
-    content: '';
-    position: absolute;
-    left: -4px;
-    width: 3px;
-    height: 1.5rem;
-    border-radius: 999px;
-    background-color: var(--cor-primaria);
   }
 
   .botao-secao::after {
@@ -227,6 +241,15 @@
   .botao-secao:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .indicador-secao,
+    .botao-secao,
+    .botao-secao :global(svg),
+    .botao-secao::after {
+      transition: none;
+    }
   }
 
   .lista {
