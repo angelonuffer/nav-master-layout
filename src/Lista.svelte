@@ -2,7 +2,8 @@
   let {
     itens = [],
     índiceSelecionado = $bindable<number | null>(null),
-    direçãoSeção = 'próxima'
+    direçãoSeção = 'próxima',
+    aoNavegarSeção = () => false
   }: {
     itens?: {
       título?: string;
@@ -10,21 +11,162 @@
     }[];
     índiceSelecionado?: number | null;
     direçãoSeção?: 'próxima' | 'anterior';
+    aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
   } = $props();
+
+  let deslocamentoArrasto = $state(0);
+  let arrastando = $state(false);
+  let transicionando = $state(false);
+  let impedirClique = $state(false);
+  let inícioX = 0;
+  let inícioY = 0;
+  let últimoX = 0;
+  let últimoTempo = 0;
+  let velocidadeX = 0;
+  let larguraLista = 0;
+
+  function iniciarArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+    if (!window.matchMedia('(max-width: 700px)').matches) return;
+
+    inícioX = evento.clientX;
+    inícioY = evento.clientY;
+    últimoX = evento.clientX;
+    últimoTempo = performance.now();
+    velocidadeX = 0;
+    deslocamentoArrasto = 0;
+    arrastando = false;
+    transicionando = false;
+    larguraLista = (evento.currentTarget as HTMLElement).clientWidth;
+  }
+
+  function moverArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+
+    const deslocamentoX = evento.clientX - inícioX;
+    const deslocamentoY = evento.clientY - inícioY;
+
+    if (!arrastando) {
+      if (Math.abs(deslocamentoX) < 8) return;
+      if (Math.abs(deslocamentoX) <= Math.abs(deslocamentoY)) return;
+      arrastando = true;
+      try {
+        (evento.currentTarget as HTMLElement).setPointerCapture(evento.pointerId);
+      } catch {
+        // Some browsers do not expose pointer capture for synthetic touch events.
+      }
+    }
+
+    evento.preventDefault();
+    const agora = performance.now();
+    const tempoDecorrido = Math.max(agora - últimoTempo, 1);
+    velocidadeX = (evento.clientX - últimoX) / tempoDecorrido;
+    últimoX = evento.clientX;
+    últimoTempo = agora;
+
+    const resistência = 0.72;
+    deslocamentoArrasto = deslocamentoX * resistência;
+  }
+
+  function finalizarArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+    if (!arrastando) {
+      inícioX = 0;
+      inícioY = 0;
+      return;
+    }
+
+    const limite = Math.min(96, larguraLista * 0.22);
+    const deslocamentoReal = evento.clientX - inícioX;
+    const gestoParaPróxima =
+      deslocamentoReal < -limite || (deslocamentoReal < 0 && velocidadeX < -0.45);
+    const gestoParaAnterior =
+      deslocamentoReal > limite || (deslocamentoReal > 0 && velocidadeX > 0.45);
+    const direção =
+      gestoParaPróxima
+        ? 'próxima'
+        : gestoParaAnterior
+          ? 'anterior'
+          : null;
+
+    impedirClique = true;
+    arrastando = false;
+    transicionando = true;
+
+    if (direção === 'próxima') {
+      deslocamentoArrasto = -larguraLista;
+    } else if (direção === 'anterior') {
+      deslocamentoArrasto = larguraLista;
+    } else {
+      deslocamentoArrasto = 0;
+    }
+
+    inícioX = 0;
+    inícioY = 0;
+
+    if (direção) {
+      window.setTimeout(() => {
+        const navegou = aoNavegarSeção(direção);
+        if (navegou) {
+          transicionando = false;
+          deslocamentoArrasto = 0;
+        } else {
+          deslocamentoArrasto = 0;
+          window.setTimeout(() => {
+            transicionando = false;
+            impedirClique = false;
+          }, 260);
+        }
+      }, 260);
+    } else {
+      window.setTimeout(() => {
+        transicionando = false;
+        impedirClique = false;
+      }, 260);
+    }
+
+    if (direção) window.setTimeout(() => {
+      impedirClique = false;
+    }, 300);
+  }
+
+  function cancelarArrasto() {
+    arrastando = false;
+    transicionando = true;
+    deslocamentoArrasto = 0;
+    inícioX = 0;
+    inícioY = 0;
+    window.setTimeout(() => {
+      transicionando = false;
+    }, 260);
+  }
+
+  function selecionarItem(indice: number) {
+    if (impedirClique) return;
+    índiceSelecionado = indice;
+  }
 </script>
 
 <section
   class="lista"
+  aria-label="Lista"
   class:detalhe-ativo={índiceSelecionado !== null}
   class:direção-próxima={direçãoSeção === 'próxima'}
   class:direção-anterior={direçãoSeção === 'anterior'}
+  class:arrastando
+  class:transicionando
+  style={`--deslocamento-arrasto: ${deslocamentoArrasto}px`}
+  onpointerdown={iniciarArrasto}
+  onpointermove={moverArrasto}
+  onpointerup={finalizarArrasto}
+  onpointercancel={cancelarArrasto}
 >
   {#each itens as item, índice}
     <button
       type="button"
       class="item-lista"
       class:selecionado={índiceSelecionado === índice}
-      onclick={() => índiceSelecionado = índice}
+      onclick={() => selecionarItem(índice)}
       aria-current={índiceSelecionado === índice ? 'true' : undefined}
       style={`--ordem-item: ${índice}`}
     >
@@ -126,6 +268,11 @@
   }
 
   @media (max-width: 700px) {
+    .lista.direção-próxima .item-lista,
+    .lista.direção-anterior .item-lista {
+      animation: none;
+    }
+
     @keyframes entrar-seção-próxima {
       from {
         opacity: 0;
@@ -155,6 +302,7 @@
       padding: 8px 12px 12px;
       box-sizing: border-box;
       background: transparent;
+      touch-action: pan-y;
     }
 
     .lista.direção-próxima {
@@ -163,6 +311,17 @@
 
     .lista.direção-anterior {
       animation: entrar-seção-anterior 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lista.arrastando {
+      animation: none;
+      transform: translateX(var(--deslocamento-arrasto));
+    }
+
+    .lista.transicionando {
+      animation: none;
+      transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      transform: translateX(var(--deslocamento-arrasto));
     }
 
     .lista.detalhe-ativo {
