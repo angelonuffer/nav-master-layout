@@ -10,5 +10,6 @@
     { título: 'Séries', ícone: 'Tv' },
     { título: 'Jogos', ícone: 'Gamepad' },
   ]}
+  seção-selecionada="Músicas"
 >
 </BibliotecaLayout>

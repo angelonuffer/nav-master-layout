@@ -5,13 +5,15 @@
 
   let {
     título = '',
-    seções = []
+    seções = [],
+    'seção-selecionada': seçãoSelecionada = ''
   }: {
     título?: string;
     seções?: {
       título: string;
       ícone: string;
     }[];
+    'seção-selecionada'?: string;
   } = $props();
 
   const ícones = icons as unknown as Record<string, Component>;
@@ -31,8 +33,10 @@
         <button
           type="button"
           class="botao-secao"
+          class:selecionada={seção.título === seçãoSelecionada}
           title={seção.título}
           aria-label={seção.título}
+          aria-current={seção.título === seçãoSelecionada ? 'page' : undefined}
           data-título={seção.título}
         >
           {#if Ícone}
@@ -77,6 +81,11 @@
 
     .lista {
       background-color: #202020;
+    }
+
+    .botao-secao.selecionada {
+      background-color: #303030;
+      color: #fafafa;
     }
   }
 
@@ -141,6 +150,21 @@
 
   .botao-secao:hover {
     background-color: rgba(128, 128, 128, 0.12);
+  }
+
+  .botao-secao.selecionada {
+    background-color: #e5e5e5;
+    color: #171717;
+  }
+
+  .botao-secao.selecionada::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    width: 3px;
+    height: 1.5rem;
+    border-radius: 999px;
+    background-color: #6366f1;
   }
 
   .botao-secao::after {
