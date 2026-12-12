@@ -1,6 +1,7 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
   import type { Component } from 'svelte';
+  import ArrowLeftIcon from 'phosphor-svelte/lib/ArrowLeftIcon';
 
   let {
     título = '',
@@ -42,6 +43,10 @@
     índiceItemSelecionado = null;
   }
 
+  function voltarParaLista() {
+    índiceItemSelecionado = null;
+  }
+
   function atualizarCampo(campo: string, valor: string) {
     if (itemSelecionado) {
       itemSelecionado[campo] = valor;
@@ -50,7 +55,12 @@
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
-  <header class="barra-titulo">
+  <header class="barra-titulo" class:detalhe-ativo={índiceItemSelecionado !== null}>
+    {#if índiceItemSelecionado !== null}
+      <button type="button" class="botao-voltar" onclick={voltarParaLista} aria-label="Voltar">
+        <ArrowLeftIcon size={22} weight="bold" />
+      </button>
+    {/if}
     {#if título}
       <h1>{título}</h1>
     {/if}
@@ -80,10 +90,11 @@
               weight={seção.título === seçãoSelecionada ? 'fill' : 'regular'}
             />
           {/if}
+          <span class="rótulo-secao">{seção.título}</span>
         </button>
       {/each}
     </nav>
-    <section class="lista">
+    <section class="lista" class:detalhe-ativo={índiceItemSelecionado !== null}>
       {#each seções[índiceSelecionado]?.itens ?? [] as item, índice}
         <button
           type="button"
@@ -98,7 +109,7 @@
         </button>
       {/each}
     </section>
-    <article class="item">
+    <article class="item" class:detalhe-ativo={índiceItemSelecionado !== null}>
       {#if itemSelecionado}
         <form onsubmit={(event) => event.preventDefault()}>
           {#each seções[índiceSelecionado]?.campos ?? [] as campo}
@@ -210,6 +221,14 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .rótulo-secao {
+    display: none;
+  }
+
+  .botao-voltar {
+    display: none;
   }
 
   .indicador-secao {
@@ -376,5 +395,145 @@
   .item input:focus-visible {
     border: 2px solid var(--cor-primaria);
     outline: none;
+  }
+
+  @media (max-width: 700px) {
+    main {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      gap: 0;
+      padding-bottom: calc(72px + env(safe-area-inset-bottom));
+      box-sizing: border-box;
+    }
+
+    .barra-titulo {
+      padding: 8px 12px 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+    }
+
+    .barra-titulo .botao-voltar {
+      display: none;
+      width: 40px;
+      min-height: 40px;
+      flex: 0 0 40px;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .barra-titulo.detalhe-ativo .botao-voltar {
+      display: inline-flex;
+    }
+
+    .conteudo {
+      gap: 0;
+      min-height: 0;
+    }
+
+    .navegacao {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      height: calc(64px + env(safe-area-inset-bottom));
+      flex: none;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-around;
+      gap: 0;
+      padding: 6px 8px env(safe-area-inset-bottom);
+      box-sizing: border-box;
+      background: #eee;
+      border-top: 1px solid rgb(0 0 0 / 8%);
+    }
+
+    .indicador-secao {
+      display: none;
+    }
+
+    .botao-secao {
+      width: 25%;
+      height: 52px;
+      flex-direction: column;
+      gap: 3px;
+      border-radius: 10px;
+    }
+
+    .botao-secao:hover,
+    .botao-secao:focus-visible {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .botao-secao::after {
+      display: none;
+    }
+
+    .rótulo-secao {
+      display: block;
+      font-size: 0.6875rem;
+      line-height: 1rem;
+    }
+
+    .lista {
+      flex: 1 1 auto;
+      width: 100%;
+      border-radius: 0;
+      padding: 8px 12px 12px;
+      box-sizing: border-box;
+      background: transparent;
+    }
+
+    .lista.detalhe-ativo {
+      display: none;
+    }
+
+    .item-lista {
+      min-height: 56px;
+      border-bottom: 1px solid rgb(0 0 0 / 8%);
+      border-radius: 0;
+    }
+
+    .item-lista:hover {
+      transform: none;
+    }
+
+    .item {
+      display: none;
+      width: 100%;
+      padding: 8px 12px 12px;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+
+    .item.detalhe-ativo {
+      display: block;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .navegacao {
+        background: #111;
+        border-top-color: rgb(255 255 255 / 8%);
+      }
+
+      .item-lista {
+        border-bottom-color: rgb(255 255 255 / 8%);
+      }
+    }
   }
 </style>
