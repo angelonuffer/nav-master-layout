@@ -50,8 +50,8 @@
 
   function selecionarSeção(título: string) {
     const índice = seções.findIndex((seção) => seção.título === título);
-    seçãoSelecionada = título;
     aoSelecionar(título, índice);
+    seçãoSelecionada = título;
   }
 </script>
 

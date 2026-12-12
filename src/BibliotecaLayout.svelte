@@ -43,7 +43,10 @@
   );
 
   function selecionarSeção(títuloSeção: string, novoÍndice: number) {
-    const índiceAnterior = índiceSelecionado;
+    const índiceAnterior = Math.max(
+      seções.findIndex((seção) => seção.título === seçãoSelecionada),
+      0
+    );
     direçãoSeção = novoÍndice >= índiceAnterior ? 'próxima' : 'anterior';
     seçãoSelecionada = títuloSeção;
     índiceItemSelecionado = null;
