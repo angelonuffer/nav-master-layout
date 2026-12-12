@@ -12,6 +12,10 @@
     seções?: {
       título: string;
       ícone: Component;
+      itens?: {
+        título?: string;
+        [key: string]: unknown;
+      }[];
     }[];
     seçãoSelecionada?: string;
     corPrimária?: string;
@@ -57,6 +61,13 @@
       {/each}
     </nav>
     <section class="lista">
+      {#each seções[índiceSelecionado]?.itens ?? [] as item}
+        <div class="item-lista">
+          {#if item.título}
+            <h2>{item.título}</h2>
+          {/if}
+        </div>
+      {/each}
     </section>
     <article class="item">
     </article>
@@ -256,6 +267,41 @@
   .lista {
     flex: 0 0 30rem;
     border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .item-lista {
+    flex: 0 0 auto;
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .item-lista:hover {
+    background: rgb(255 255 255 / 7%);
+    transform: translateX(3px);
+  }
+
+  .item-lista h2 {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .item {
