@@ -208,7 +208,7 @@
   }
 
   .lista {
-    flex: 0 0 20rem;
+    flex: 0 0 30rem;
     border-radius: 8px;
   }
 
