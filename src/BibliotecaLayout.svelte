@@ -30,6 +30,7 @@
   let índiceSelecionado = $derived(
     Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0)
   );
+  let direçãoSeção = $state<'próxima' | 'anterior'>('próxima');
   let índiceItemSelecionado = $state<number | null>(null);
 
   let itemSelecionado = $derived(
@@ -38,7 +39,43 @@
       : seções[índiceSelecionado]?.itens?.[índiceItemSelecionado] ?? null
   );
 
+  let navegação: HTMLElement | null = $state(null);
+  let posiçãoIndicadorMobile = $state(0);
+
+  function atualizarPosiçãoIndicador() {
+    if (!navegação) return;
+
+    const botãoSelecionado = navegação.querySelector<HTMLButtonElement>(
+      '.botao-secao.selecionada'
+    );
+    if (!botãoSelecionado) return;
+
+    const posiçãoNavegação = navegação.getBoundingClientRect();
+    const posiçãoBotão = botãoSelecionado.getBoundingClientRect();
+    posiçãoIndicadorMobile =
+      posiçãoBotão.left - posiçãoNavegação.left + posiçãoBotão.width / 2;
+  }
+
+  $effect(() => {
+    índiceSelecionado;
+    seçãoSelecionada;
+
+    requestAnimationFrame(atualizarPosiçãoIndicador);
+
+    const observador = new ResizeObserver(atualizarPosiçãoIndicador);
+    if (navegação) observador.observe(navegação);
+    window.addEventListener('resize', atualizarPosiçãoIndicador);
+
+    return () => {
+      observador.disconnect();
+      window.removeEventListener('resize', atualizarPosiçãoIndicador);
+    };
+  });
+
   function selecionarSeção(títuloSeção: string) {
+    const índiceAnterior = índiceSelecionado;
+    const novoÍndice = seções.findIndex((seção) => seção.título === títuloSeção);
+    direçãoSeção = novoÍndice >= índiceAnterior ? 'próxima' : 'anterior';
     seçãoSelecionada = títuloSeção;
     índiceItemSelecionado = null;
   }
@@ -67,10 +104,10 @@
   </header>
 
   <div class="conteudo">
-    <nav class="navegacao">
+    <nav class="navegacao" bind:this={navegação}>
       <span
         class="indicador-secao"
-        style={`top: ${10 + índiceSelecionado * 52}px`}
+        style={`--posicao-secao-vertical: ${10 + índiceSelecionado * 52}px; --posicao-indicador-mobile: ${posiçãoIndicadorMobile}px`}
         aria-hidden="true"
       ></span>
       {#each seções as seção}
@@ -94,21 +131,28 @@
         </button>
       {/each}
     </nav>
-    <section class="lista" class:detalhe-ativo={índiceItemSelecionado !== null}>
-      {#each seções[índiceSelecionado]?.itens ?? [] as item, índice}
-        <button
-          type="button"
-          class="item-lista"
-          class:selecionado={índiceItemSelecionado === índice}
-          onclick={() => índiceItemSelecionado = índice}
-          aria-current={índiceItemSelecionado === índice ? 'true' : undefined}
-        >
-          {#if item.título}
-            <h2>{item.título}</h2>
-          {/if}
-        </button>
-      {/each}
-    </section>
+    {#key seçãoSelecionada}
+      <section
+        class="lista"
+        class:detalhe-ativo={índiceItemSelecionado !== null}
+        class:direção-próxima={direçãoSeção === 'próxima'}
+        class:direção-anterior={direçãoSeção === 'anterior'}
+      >
+        {#each seções[índiceSelecionado]?.itens ?? [] as item, índice}
+          <button
+            type="button"
+            class="item-lista"
+            class:selecionado={índiceItemSelecionado === índice}
+            onclick={() => índiceItemSelecionado = índice}
+            aria-current={índiceItemSelecionado === índice ? 'true' : undefined}
+          >
+            {#if item.título}
+              <h2>{item.título}</h2>
+            {/if}
+          </button>
+        {/each}
+      </section>
+    {/key}
     <article class="item" class:detalhe-ativo={índiceItemSelecionado !== null}>
       {#if itemSelecionado}
         <form onsubmit={(event) => event.preventDefault()}>
@@ -234,6 +278,7 @@
   .indicador-secao {
     position: absolute;
     left: -4px;
+    top: var(--posicao-secao-vertical);
     z-index: 1;
     width: 3px;
     height: 1.5rem;
@@ -315,8 +360,10 @@
     .indicador-secao,
     .botao-secao,
     .botao-secao :global(svg),
-    .botao-secao::after {
+    .botao-secao::after,
+    .lista {
       transition: none;
+      animation: none;
     }
   }
 
@@ -398,6 +445,28 @@
   }
 
   @media (max-width: 700px) {
+    @keyframes entrar-seção-próxima {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes entrar-seção-anterior {
+      from {
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
     main {
       width: 100%;
       height: 100%;
@@ -463,7 +532,17 @@
     }
 
     .indicador-secao {
-      display: none;
+      display: block;
+      left: var(--posicao-indicador-mobile);
+      top: 0;
+      width: 24px;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      transform: translateX(-50%);
+      transition:
+        left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        top 160ms ease;
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--cor-primaria) 55%, transparent);
     }
 
     .botao-secao {
@@ -472,6 +551,15 @@
       flex-direction: column;
       gap: 3px;
       border-radius: 10px;
+      color: inherit;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        transform 160ms ease;
+    }
+
+    .botao-secao.selecionada {
+      color: var(--cor-primaria);
     }
 
     .botao-secao:hover,
@@ -497,6 +585,14 @@
       padding: 8px 12px 12px;
       box-sizing: border-box;
       background: transparent;
+    }
+
+    .lista.direção-próxima {
+      animation: entrar-seção-próxima 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lista.direção-anterior {
+      animation: entrar-seção-anterior 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .lista.detalhe-ativo {
@@ -533,6 +629,15 @@
 
       .item-lista {
         border-bottom-color: rgb(255 255 255 / 8%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .indicador-secao,
+      .botao-secao,
+      .lista {
+        transition: none;
+        animation: none;
       }
     }
   }
