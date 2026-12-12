@@ -145,6 +145,7 @@
             class:selecionado={índiceItemSelecionado === índice}
             onclick={() => índiceItemSelecionado = índice}
             aria-current={índiceItemSelecionado === índice ? 'true' : undefined}
+            style={`--ordem-item: ${índice}`}
           >
             {#if item.título}
               <h2>{item.título}</h2>
@@ -193,10 +194,13 @@
     background-color: #ddd;
   }
 
-  .botao-secao::after,
   .item-lista:hover,
   .item-lista.selecionado {
-    background: #ccc;
+    background-color: #ccc;
+  }
+
+  .botao-secao::after {
+    background-color: #bbb;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -215,10 +219,13 @@
       background-color: #222;
     }
 
-    .botao-secao::after,
     .item-lista:hover,
     .item-lista.selecionado {
       background-color: #333;
+    }
+
+    .botao-secao::after {
+      background-color: #444;
     }
   }
 
@@ -260,6 +267,7 @@
 
   .navegacao {
     position: relative;
+    z-index: 30;
     flex: 0 0 2.75rem;
     display: flex;
     flex-direction: column;
@@ -308,6 +316,10 @@
 
   .botao-secao :global(svg) {
     transition: transform 160ms ease;
+  }
+
+  .botao-secao.selecionada {
+    color: var(--cor-primaria);
   }
 
   .botao-secao.selecionada :global(svg) {
@@ -361,6 +373,7 @@
     .botao-secao,
     .botao-secao :global(svg),
     .botao-secao::after,
+    .item-lista,
     .lista {
       transition: none;
       animation: none;
@@ -404,6 +417,38 @@
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: -0.01em;
+  }
+
+  @keyframes chegar-de-baixo {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes chegar-de-cima {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .lista.direção-próxima .item-lista {
+    animation: chegar-de-baixo 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ordem-item) * 35ms);
+  }
+
+  .lista.direção-anterior .item-lista {
+    animation: chegar-de-cima 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ordem-item) * 35ms);
   }
 
   .item {
@@ -635,6 +680,7 @@
     @media (prefers-reduced-motion: reduce) {
       .indicador-secao,
       .botao-secao,
+      .item-lista,
       .lista {
         transition: none;
         animation: none;
