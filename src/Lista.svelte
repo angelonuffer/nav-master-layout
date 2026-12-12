@@ -212,6 +212,11 @@
   }
 
   @media (max-width: 700px) {
+    .lista.direção-próxima .item-lista,
+    .lista.direção-anterior .item-lista {
+      animation: none;
+    }
+
     @keyframes entrar-seção-próxima {
       from {
         opacity: 0;
