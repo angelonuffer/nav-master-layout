@@ -3,7 +3,7 @@
     itens = [],
     índiceSelecionado = $bindable<number | null>(null),
     direçãoSeção = 'próxima',
-    aoNavegarSeção = () => {}
+    aoNavegarSeção = () => false
   }: {
     itens?: {
       título?: string;
@@ -11,14 +11,18 @@
     }[];
     índiceSelecionado?: number | null;
     direçãoSeção?: 'próxima' | 'anterior';
-    aoNavegarSeção?: (direção: 'próxima' | 'anterior') => void;
+    aoNavegarSeção?: (direção: 'próxima' | 'anterior') => boolean;
   } = $props();
 
   let deslocamentoArrasto = $state(0);
   let arrastando = $state(false);
+  let transicionando = $state(false);
   let impedirClique = $state(false);
   let inícioX = 0;
   let inícioY = 0;
+  let últimoX = 0;
+  let últimoTempo = 0;
+  let velocidadeX = 0;
   let larguraLista = 0;
 
   function iniciarArrasto(evento: PointerEvent) {
@@ -27,8 +31,12 @@
 
     inícioX = evento.clientX;
     inícioY = evento.clientY;
+    últimoX = evento.clientX;
+    últimoTempo = performance.now();
+    velocidadeX = 0;
     deslocamentoArrasto = 0;
     arrastando = false;
+    transicionando = false;
     larguraLista = (evento.currentTarget as HTMLElement).clientWidth;
   }
 
@@ -42,10 +50,20 @@
       if (Math.abs(deslocamentoX) < 8) return;
       if (Math.abs(deslocamentoX) <= Math.abs(deslocamentoY)) return;
       arrastando = true;
-      (evento.currentTarget as HTMLElement).setPointerCapture(evento.pointerId);
+      try {
+        (evento.currentTarget as HTMLElement).setPointerCapture(evento.pointerId);
+      } catch {
+        // Some browsers do not expose pointer capture for synthetic touch events.
+      }
     }
 
     evento.preventDefault();
+    const agora = performance.now();
+    const tempoDecorrido = Math.max(agora - últimoTempo, 1);
+    velocidadeX = (evento.clientX - últimoX) / tempoDecorrido;
+    últimoX = evento.clientX;
+    últimoTempo = agora;
+
     const resistência = 0.72;
     deslocamentoArrasto = deslocamentoX * resistência;
   }
@@ -59,31 +77,68 @@
     }
 
     const limite = Math.min(96, larguraLista * 0.22);
+    const deslocamentoReal = evento.clientX - inícioX;
+    const gestoParaPróxima =
+      deslocamentoReal < -limite || (deslocamentoReal < 0 && velocidadeX < -0.45);
+    const gestoParaAnterior =
+      deslocamentoReal > limite || (deslocamentoReal > 0 && velocidadeX > 0.45);
     const direção =
-      deslocamentoArrasto < -limite
+      gestoParaPróxima
         ? 'próxima'
-        : deslocamentoArrasto > limite
+        : gestoParaAnterior
           ? 'anterior'
           : null;
 
     impedirClique = true;
     arrastando = false;
-    deslocamentoArrasto = 0;
+    transicionando = true;
+
+    if (direção === 'próxima') {
+      deslocamentoArrasto = -larguraLista;
+    } else if (direção === 'anterior') {
+      deslocamentoArrasto = larguraLista;
+    } else {
+      deslocamentoArrasto = 0;
+    }
+
     inícioX = 0;
     inícioY = 0;
 
-    if (direção) aoNavegarSeção(direção);
+    if (direção) {
+      window.setTimeout(() => {
+        const navegou = aoNavegarSeção(direção);
+        if (navegou) {
+          transicionando = false;
+          deslocamentoArrasto = 0;
+        } else {
+          deslocamentoArrasto = 0;
+          window.setTimeout(() => {
+            transicionando = false;
+            impedirClique = false;
+          }, 260);
+        }
+      }, 260);
+    } else {
+      window.setTimeout(() => {
+        transicionando = false;
+        impedirClique = false;
+      }, 260);
+    }
 
-    window.setTimeout(() => {
+    if (direção) window.setTimeout(() => {
       impedirClique = false;
     }, 300);
   }
 
   function cancelarArrasto() {
     arrastando = false;
+    transicionando = true;
     deslocamentoArrasto = 0;
     inícioX = 0;
     inícioY = 0;
+    window.setTimeout(() => {
+      transicionando = false;
+    }, 260);
   }
 
   function selecionarItem(indice: number) {
@@ -99,6 +154,7 @@
   class:direção-próxima={direçãoSeção === 'próxima'}
   class:direção-anterior={direçãoSeção === 'anterior'}
   class:arrastando
+  class:transicionando
   style={`--deslocamento-arrasto: ${deslocamentoArrasto}px`}
   onpointerdown={iniciarArrasto}
   onpointermove={moverArrasto}
@@ -259,6 +315,12 @@
 
     .lista.arrastando {
       animation: none;
+      transform: translateX(var(--deslocamento-arrasto));
+    }
+
+    .lista.transicionando {
+      animation: none;
+      transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
       transform: translateX(var(--deslocamento-arrasto));
     }
 

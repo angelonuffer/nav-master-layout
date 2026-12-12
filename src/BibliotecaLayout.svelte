@@ -62,10 +62,13 @@
         ? Math.min(índiceSelecionado + 1, seções.length - 1)
         : Math.max(índiceSelecionado - 1, 0);
 
-    if (novoÍndice === índiceSelecionado) return;
+    if (novoÍndice === índiceSelecionado) return false;
 
     const seção = seções[novoÍndice];
-    if (seção) selecionarSeção(seção.título, novoÍndice);
+    if (!seção) return false;
+
+    selecionarSeção(seção.título, novoÍndice);
+    return true;
   }
 
 </script>
