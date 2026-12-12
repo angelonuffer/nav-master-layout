@@ -1,0 +1,204 @@
+<script lang="ts">
+  let {
+    itens = [],
+    índiceSelecionado = $bindable<number | null>(null),
+    direçãoSeção = 'próxima'
+  }: {
+    itens?: {
+      título?: string;
+      [key: string]: unknown;
+    }[];
+    índiceSelecionado?: number | null;
+    direçãoSeção?: 'próxima' | 'anterior';
+  } = $props();
+</script>
+
+<section
+  class="lista"
+  class:detalhe-ativo={índiceSelecionado !== null}
+  class:direção-próxima={direçãoSeção === 'próxima'}
+  class:direção-anterior={direçãoSeção === 'anterior'}
+>
+  {#each itens as item, índice}
+    <button
+      type="button"
+      class="item-lista"
+      class:selecionado={índiceSelecionado === índice}
+      onclick={() => índiceSelecionado = índice}
+      aria-current={índiceSelecionado === índice ? 'true' : undefined}
+      style={`--ordem-item: ${índice}`}
+    >
+      {#if item.título}
+        <h2>{item.título}</h2>
+      {/if}
+    </button>
+  {/each}
+</section>
+
+<style lang="scss">
+  .lista {
+    flex: 0 0 30rem;
+    min-width: 0;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow-y: auto;
+    background-color: #ddd;
+  }
+
+  .item-lista {
+    flex: 0 0 auto;
+    min-height: 3rem;
+    display: flex;
+    align-items: center;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .item-lista:hover,
+  .item-lista.selecionado {
+    background-color: #ccc;
+  }
+
+  .item-lista:hover {
+    transform: translateX(3px);
+  }
+
+  .item-lista h2 {
+    min-width: 0;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  @keyframes chegar-de-baixo {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes chegar-de-cima {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .lista.direção-próxima .item-lista {
+    animation: chegar-de-baixo 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ordem-item) * 35ms);
+  }
+
+  .lista.direção-anterior .item-lista {
+    animation: chegar-de-cima 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--ordem-item) * 35ms);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .lista {
+      background-color: #222;
+    }
+
+    .item-lista:hover,
+    .item-lista.selecionado {
+      background-color: #333;
+    }
+  }
+
+  @media (max-width: 700px) {
+    @keyframes entrar-seção-próxima {
+      from {
+        opacity: 0;
+        transform: translateX(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes entrar-seção-anterior {
+      from {
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .lista {
+      flex: 1 1 auto;
+      width: 100%;
+      border-radius: 0;
+      padding: 8px 12px 12px;
+      box-sizing: border-box;
+      background: transparent;
+    }
+
+    .lista.direção-próxima {
+      animation: entrar-seção-próxima 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lista.direção-anterior {
+      animation: entrar-seção-anterior 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lista.detalhe-ativo {
+      display: none;
+    }
+
+    .item-lista {
+      min-height: 56px;
+      border-bottom: 1px solid rgb(0 0 0 / 8%);
+      border-radius: 0;
+    }
+
+    .item-lista:hover {
+      transform: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .item-lista {
+        border-bottom-color: rgb(255 255 255 / 8%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .item-lista,
+      .lista {
+        transition: none;
+        animation: none;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .item-lista,
+    .lista {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>
