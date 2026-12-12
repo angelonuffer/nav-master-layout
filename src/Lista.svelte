@@ -36,7 +36,6 @@
   let larguraLista = 0;
 
   function iniciarArrasto(evento: PointerEvent) {
-    if (evento.pointerType === 'mouse') return;
     if (!window.matchMedia('(max-width: 700px)').matches) return;
 
     inícioX = evento.clientX;
@@ -51,8 +50,6 @@
   }
 
   function moverArrasto(evento: PointerEvent) {
-    if (evento.pointerType === 'mouse') return;
-
     const deslocamentoX = evento.clientX - inícioX;
     const deslocamentoY = evento.clientY - inícioY;
 
@@ -74,16 +71,13 @@
     últimoX = evento.clientX;
     últimoTempo = agora;
 
-    const resistência = 0.72;
-    const deslocamentoResistido = deslocamentoX * resistência;
     deslocamentoArrasto = Math.max(
       -larguraLista,
-      Math.min(larguraLista, deslocamentoResistido)
+      Math.min(larguraLista, deslocamentoX)
     );
   }
 
   function finalizarArrasto(evento: PointerEvent) {
-    if (evento.pointerType === 'mouse') return;
     if (!arrastando) {
       inícioX = 0;
       inícioY = 0;
@@ -350,7 +344,7 @@
       height: 100%;
       flex-direction: row;
       gap: 0;
-      transform: translateX(calc(-33.333333% + var(--deslocamento-arrasto)));
+      transform: translateX(calc(-33.333333333333% + var(--deslocamento-arrasto)));
       will-change: transform;
     }
 
