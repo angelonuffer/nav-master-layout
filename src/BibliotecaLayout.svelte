@@ -65,11 +65,23 @@
   }
 
   :global(body) {
-    background-color: #f0f0f0;
+    background-color: #eee;
   }
 
   .lista {
-    background-color: #e0e0e0;
+    background-color: #ddd;
+  }
+
+  .botao-secao.selecionada {
+    background-color: #ddd;
+  }
+
+  .botao-secao:hover {
+    background-color: #ddd;
+  }
+
+  .botao-secao::after {
+    background-color: #ccc;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -78,16 +90,23 @@
     }
 
     :global(body) {
-      background-color: #1a1a1a;
+      background-color: #111;
     }
 
     .lista {
-      background-color: #202020;
+      background-color: #222;
     }
 
     .botao-secao.selecionada {
-      background-color: #303030;
-      color: #fafafa;
+      background-color: #222;
+    }
+
+    .botao-secao:hover {
+      background-color: #222;
+    }
+
+    .botao-secao::after {
+      background-color: #333;
     }
   }
 
@@ -132,7 +151,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 8px;
   }
 
   .botao-secao {
@@ -148,15 +167,6 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-  }
-
-  .botao-secao:hover {
-    background-color: rgba(128, 128, 128, 0.12);
-  }
-
-  .botao-secao.selecionada {
-    background-color: #e5e5e5;
-    color: #171717;
   }
 
   .botao-secao.selecionada::before {
@@ -180,8 +190,6 @@
     max-width: 12rem;
     padding: 0.375rem 0.5rem;
     border-radius: 6px;
-    background: #262626;
-    color: #fff;
     font-size: 0.75rem;
     line-height: 1rem;
     opacity: 0;
