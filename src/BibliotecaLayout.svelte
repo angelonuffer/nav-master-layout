@@ -12,6 +12,11 @@
     seções?: {
       título: string;
       ícone: Component;
+      campos?: {
+        rótulo: string;
+        campo: string;
+        tipo?: string;
+      }[];
       itens?: {
         título?: string;
         [key: string]: unknown;
@@ -24,6 +29,24 @@
   let índiceSelecionado = $derived(
     Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0)
   );
+  let índiceItemSelecionado = $state<number | null>(null);
+
+  let itemSelecionado = $derived(
+    índiceItemSelecionado === null
+      ? null
+      : seções[índiceSelecionado]?.itens?.[índiceItemSelecionado] ?? null
+  );
+
+  function selecionarSeção(títuloSeção: string) {
+    seçãoSelecionada = títuloSeção;
+    índiceItemSelecionado = null;
+  }
+
+  function atualizarCampo(campo: string, valor: string) {
+    if (itemSelecionado) {
+      itemSelecionado[campo] = valor;
+    }
+  }
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
@@ -46,7 +69,7 @@
           type="button"
           class="botao-secao"
           class:selecionada={seção.título === seçãoSelecionada}
-          onclick={() => seçãoSelecionada = seção.título}
+          onclick={() => selecionarSeção(seção.título)}
           aria-label={seção.título}
           aria-current={seção.título === seçãoSelecionada ? 'page' : undefined}
           data-título={seção.título}
@@ -61,15 +84,35 @@
       {/each}
     </nav>
     <section class="lista">
-      {#each seções[índiceSelecionado]?.itens ?? [] as item}
-        <div class="item-lista">
+      {#each seções[índiceSelecionado]?.itens ?? [] as item, índice}
+        <button
+          type="button"
+          class="item-lista"
+          class:selecionado={índiceItemSelecionado === índice}
+          onclick={() => índiceItemSelecionado = índice}
+          aria-current={índiceItemSelecionado === índice ? 'true' : undefined}
+        >
           {#if item.título}
             <h2>{item.título}</h2>
           {/if}
-        </div>
+        </button>
       {/each}
     </section>
     <article class="item">
+      {#if itemSelecionado}
+        <form onsubmit={(event) => event.preventDefault()}>
+          {#each seções[índiceSelecionado]?.campos ?? [] as campo}
+            <label>
+              <span>{campo.rótulo}</span>
+              <input
+                type={campo.tipo === 'texto' ? 'text' : campo.tipo ?? 'text'}
+                value={itemSelecionado[campo.campo] ?? ''}
+                oninput={(event) => atualizarCampo(campo.campo, event.currentTarget.value)}
+              />
+            </label>
+          {/each}
+        </form>
+      {/if}
     </article>
   </div>
 </main>
@@ -90,12 +133,14 @@
 
   .lista,
   .botao-secao.selecionada,
-  .botao-secao:hover {
+  .botao-secao:hover,
+  .item input {
     background-color: #ddd;
   }
 
   .botao-secao::after,
-  .item-lista:hover {
+  .item-lista:hover,
+  .item-lista.selecionado {
     background: #ccc;
   }
 
@@ -110,12 +155,14 @@
 
     .lista,
     .botao-secao.selecionada,
-    .botao-secao:hover {
+    .botao-secao:hover,
+    .item input {
       background-color: #222;
     }
 
     .botao-secao::after,
-    .item-lista:hover {
+    .item-lista:hover,
+    .item-lista.selecionado {
       background-color: #333;
     }
   }
@@ -295,5 +342,39 @@
 
   .item {
     flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .item form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .item label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item label span {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .item input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 42px;
+    border-width: 0px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font: inherit;
+  }
+
+  .item input:focus,
+  .item input:focus-visible {
+    border: 2px solid var(--cor-primaria);
+    outline: none;
   }
 </style>
