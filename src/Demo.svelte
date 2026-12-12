@@ -4,4 +4,11 @@
 
 <BibliotecaLayout
   título="Demonstração | Biblioteca Layout"
-/>
+  seções={[
+    { título: 'Músicas', ícone: 'EighthNotes' },
+    { título: 'Filmes', ícone: 'Clapperboard' },
+    { título: 'Séries', ícone: 'Tv' },
+    { título: 'Jogos', ícone: 'Gamepad' },
+  ]}
+>
+</BibliotecaLayout>

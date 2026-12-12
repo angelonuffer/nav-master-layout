@@ -1,11 +1,20 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
+  import { icons } from '@lucide/svelte';
+  import type { Component } from 'svelte';
 
   let {
-    título = ''
+    título = '',
+    seções = []
   }: {
     título?: string;
+    seções?: {
+      título: string;
+      ícone: string;
+    }[];
   } = $props();
+
+  const ícones = icons as unknown as Record<string, Component>;
 </script>
 
 <main>
@@ -17,14 +26,24 @@
 
   <div class="conteudo">
     <nav class="navegacao">
-      <slot name="navegacao" />
+      {#each seções as seção}
+        {@const Ícone = ícones[seção.ícone]}
+        <button
+          type="button"
+          class="botao-secao"
+          title={seção.título}
+          aria-label={seção.título}
+          data-título={seção.título}
+        >
+          {#if Ícone}
+            <Ícone size={20} strokeWidth={2} />
+          {/if}
+        </button>
+      {/each}
     </nav>
     <section class="lista">
-      <slot name="lista" />
     </section>
     <article class="item">
-      <slot name="item" />
-      <slot />
     </article>
   </div>
 </main>
@@ -88,6 +107,7 @@
     min-height: 0;
     display: flex;
     flex-direction: row;
+    gap: 8px;
   }
 
   .navegacao,
@@ -97,7 +117,60 @@
   }
 
   .navegacao {
-    flex: 0 0 16rem;
+    flex: 0 0 2.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .botao-secao {
+    position: relative;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .botao-secao:hover {
+    background-color: rgba(128, 128, 128, 0.12);
+  }
+
+  .botao-secao::after {
+    content: attr(data-título);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    z-index: 10;
+    transform: translateY(-50%);
+    width: max-content;
+    max-width: 12rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: 6px;
+    background: #262626;
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 100ms ease;
+  }
+
+  .botao-secao:hover::after,
+  .botao-secao:focus-visible::after {
+    opacity: 1;
+  }
+
+  .botao-secao:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
   }
 
   .lista {
