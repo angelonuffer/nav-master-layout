@@ -1,21 +1,11 @@
 <script lang="ts">
   let {
     itens = [],
-    itensAnterior = [],
-    itensPróximo = [],
     índiceSelecionado = $bindable<number | null>(null),
     direçãoSeção = 'próxima',
     aoNavegarSeção = () => false
   }: {
     itens?: {
-      título?: string;
-      [key: string]: unknown;
-    }[];
-    itensAnterior?: {
-      título?: string;
-      [key: string]: unknown;
-    }[];
-    itensPróximo?: {
       título?: string;
       [key: string]: unknown;
     }[];
@@ -75,11 +65,7 @@
     últimoTempo = agora;
 
     const resistência = 0.72;
-    const deslocamentoResistido = deslocamentoX * resistência;
-    deslocamentoArrasto = Math.max(
-      -larguraLista,
-      Math.min(larguraLista, deslocamentoResistido)
-    );
+    deslocamentoArrasto = deslocamentoX * resistência;
   }
 
   function finalizarArrasto(evento: PointerEvent) {
@@ -175,36 +161,20 @@
   onpointerup={finalizarArrasto}
   onpointercancel={cancelarArrasto}
 >
-  <div class="trilho-lista">
-    <div class="painel-lista painel-anterior" aria-hidden="true">
-      {#each itensAnterior as item, índice}
-        <button type="button" class="item-lista" tabindex="-1" style={`--ordem-item: ${índice}`}>
-          {#if item.título}<h2>{item.título}</h2>{/if}
-        </button>
-      {/each}
-    </div>
-    <div class="painel-lista painel-atual">
-      {#each itens as item, índice}
-        <button
-          type="button"
-          class="item-lista"
-          class:selecionado={índiceSelecionado === índice}
-          onclick={() => selecionarItem(índice)}
-          aria-current={índiceSelecionado === índice ? 'true' : undefined}
-          style={`--ordem-item: ${índice}`}
-        >
-          {#if item.título}<h2>{item.título}</h2>{/if}
-        </button>
-      {/each}
-    </div>
-    <div class="painel-lista painel-proximo" aria-hidden="true">
-      {#each itensPróximo as item, índice}
-        <button type="button" class="item-lista" tabindex="-1" style={`--ordem-item: ${índice}`}>
-          {#if item.título}<h2>{item.título}</h2>{/if}
-        </button>
-      {/each}
-    </div>
-  </div>
+  {#each itens as item, índice}
+    <button
+      type="button"
+      class="item-lista"
+      class:selecionado={índiceSelecionado === índice}
+      onclick={() => selecionarItem(índice)}
+      aria-current={índiceSelecionado === índice ? 'true' : undefined}
+      style={`--ordem-item: ${índice}`}
+    >
+      {#if item.título}
+        <h2>{item.título}</h2>
+      {/if}
+    </button>
+  {/each}
 </section>
 
 <style lang="scss">
@@ -212,21 +182,12 @@
     flex: 0 0 30rem;
     min-width: 0;
     border-radius: 8px;
-    padding: 12px;
-    overflow-y: auto;
-    background-color: #ddd;
-  }
-
-  .trilho-lista,
-  .painel-lista {
     display: flex;
     flex-direction: column;
     gap: 8px;
-  }
-
-  .painel-anterior,
-  .painel-proximo {
-    display: none;
+    padding: 12px;
+    overflow-y: auto;
+    background-color: #ddd;
   }
 
   .item-lista {
@@ -338,34 +299,10 @@
       flex: 1 1 auto;
       width: 100%;
       border-radius: 0;
-      padding: 0;
-      box-sizing: border-box;
-      background: transparent;
-      overflow: hidden;
-      touch-action: pan-y;
-    }
-
-    .trilho-lista {
-      width: 300%;
-      height: 100%;
-      flex-direction: row;
-      gap: 0;
-      transform: translateX(calc(-33.333333% + var(--deslocamento-arrasto)));
-      will-change: transform;
-    }
-
-    .painel-lista {
-      flex: 0 0 33.333333%;
-      height: 100%;
-      gap: 8px;
       padding: 8px 12px 12px;
       box-sizing: border-box;
-      overflow-y: auto;
-    }
-
-    .painel-anterior,
-    .painel-proximo {
-      display: flex;
+      background: transparent;
+      touch-action: pan-y;
     }
 
     .lista.direção-próxima {
@@ -376,13 +313,15 @@
       animation: entrar-seção-anterior 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .lista.arrastando .trilho-lista {
+    .lista.arrastando {
       animation: none;
+      transform: translateX(var(--deslocamento-arrasto));
     }
 
-    .lista.transicionando .trilho-lista {
+    .lista.transicionando {
       animation: none;
       transition: transform 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
+      transform: translateX(var(--deslocamento-arrasto));
     }
 
     .lista.detalhe-ativo {
