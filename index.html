@@ -10,10 +10,12 @@
     <div id="app"></div>
     <script type="module">
       import { mount } from 'svelte';
-      import Demo from './src/Demo.svelte';
+      import BibliotecaLayout from './src/BibliotecaLayout.svelte';
+      import configuração from './src/demo.ts';
 
-      mount(Demo, {
+      mount(BibliotecaLayout, {
         target: document.getElementById('app'),
+        props: configuração,
       });
     </script>
   </body>
