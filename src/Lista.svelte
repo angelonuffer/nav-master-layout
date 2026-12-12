@@ -2,7 +2,8 @@
   let {
     itens = [],
     índiceSelecionado = $bindable<number | null>(null),
-    direçãoSeção = 'próxima'
+    direçãoSeção = 'próxima',
+    aoNavegarSeção = () => {}
   }: {
     itens?: {
       título?: string;
@@ -10,21 +11,106 @@
     }[];
     índiceSelecionado?: number | null;
     direçãoSeção?: 'próxima' | 'anterior';
+    aoNavegarSeção?: (direção: 'próxima' | 'anterior') => void;
   } = $props();
+
+  let deslocamentoArrasto = $state(0);
+  let arrastando = $state(false);
+  let impedirClique = $state(false);
+  let inícioX = 0;
+  let inícioY = 0;
+  let larguraLista = 0;
+
+  function iniciarArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+    if (!window.matchMedia('(max-width: 700px)').matches) return;
+
+    inícioX = evento.clientX;
+    inícioY = evento.clientY;
+    deslocamentoArrasto = 0;
+    arrastando = false;
+    larguraLista = (evento.currentTarget as HTMLElement).clientWidth;
+  }
+
+  function moverArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+
+    const deslocamentoX = evento.clientX - inícioX;
+    const deslocamentoY = evento.clientY - inícioY;
+
+    if (!arrastando) {
+      if (Math.abs(deslocamentoX) < 8) return;
+      if (Math.abs(deslocamentoX) <= Math.abs(deslocamentoY)) return;
+      arrastando = true;
+      (evento.currentTarget as HTMLElement).setPointerCapture(evento.pointerId);
+    }
+
+    evento.preventDefault();
+    const resistência = 0.72;
+    deslocamentoArrasto = deslocamentoX * resistência;
+  }
+
+  function finalizarArrasto(evento: PointerEvent) {
+    if (evento.pointerType === 'mouse') return;
+    if (!arrastando) {
+      inícioX = 0;
+      inícioY = 0;
+      return;
+    }
+
+    const limite = Math.min(96, larguraLista * 0.22);
+    const direção =
+      deslocamentoArrasto < -limite
+        ? 'próxima'
+        : deslocamentoArrasto > limite
+          ? 'anterior'
+          : null;
+
+    impedirClique = true;
+    arrastando = false;
+    deslocamentoArrasto = 0;
+    inícioX = 0;
+    inícioY = 0;
+
+    if (direção) aoNavegarSeção(direção);
+
+    window.setTimeout(() => {
+      impedirClique = false;
+    }, 300);
+  }
+
+  function cancelarArrasto() {
+    arrastando = false;
+    deslocamentoArrasto = 0;
+    inícioX = 0;
+    inícioY = 0;
+  }
+
+  function selecionarItem(indice: number) {
+    if (impedirClique) return;
+    índiceSelecionado = indice;
+  }
 </script>
 
 <section
   class="lista"
+  aria-label="Lista"
   class:detalhe-ativo={índiceSelecionado !== null}
   class:direção-próxima={direçãoSeção === 'próxima'}
   class:direção-anterior={direçãoSeção === 'anterior'}
+  class:arrastando
+  style={`--deslocamento-arrasto: ${deslocamentoArrasto}px`}
+  onpointerdown={iniciarArrasto}
+  onpointermove={moverArrasto}
+  onpointerup={finalizarArrasto}
+  onpointercancel={cancelarArrasto}
 >
   {#each itens as item, índice}
     <button
       type="button"
       class="item-lista"
       class:selecionado={índiceSelecionado === índice}
-      onclick={() => índiceSelecionado = índice}
+      onclick={() => selecionarItem(índice)}
       aria-current={índiceSelecionado === índice ? 'true' : undefined}
       style={`--ordem-item: ${índice}`}
     >
@@ -155,6 +241,7 @@
       padding: 8px 12px 12px;
       box-sizing: border-box;
       background: transparent;
+      touch-action: pan-y;
     }
 
     .lista.direção-próxima {
@@ -163,6 +250,11 @@
 
     .lista.direção-anterior {
       animation: entrar-seção-anterior 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lista.arrastando {
+      animation: none;
+      transform: translateX(var(--deslocamento-arrasto));
     }
 
     .lista.detalhe-ativo {
