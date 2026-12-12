@@ -71,6 +71,15 @@
     return true;
   }
 
+  let itensAnteriores = $derived(
+    índiceSelecionado > 0 ? seções[índiceSelecionado - 1]?.itens ?? [] : []
+  );
+  let itensPróximos = $derived(
+    índiceSelecionado < seções.length - 1
+      ? seções[índiceSelecionado + 1]?.itens ?? []
+      : []
+  );
+
 </script>
 
 <main style={`--cor-primaria: ${corPrimária}`}>
@@ -95,6 +104,8 @@
     {#key seçãoSelecionada}
       <Lista
         itens={seções[índiceSelecionado]?.itens ?? []}
+        itensAnterior={itensAnteriores}
+        itensPróximo={itensPróximos}
         bind:índiceSelecionado={índiceItemSelecionado}
         {direçãoSeção}
         aoNavegarSeção={navegarPorArrasto}
