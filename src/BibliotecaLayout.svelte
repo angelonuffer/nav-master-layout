@@ -1,6 +1,5 @@
 <script lang="ts">
   import '@fontsource-variable/inter';
-  import { icons } from '@lucide/svelte';
   import type { Component } from 'svelte';
 
   let {
@@ -12,13 +11,12 @@
     título?: string;
     seções?: {
       título: string;
-      ícone: string;
+      ícone: Component;
     }[];
     seçãoSelecionada?: string;
     corPrimária?: string;
   } = $props();
 
-  const ícones = icons as unknown as Record<string, Component>;
   let índiceSelecionado = $derived(
     Math.max(seções.findIndex((seção) => seção.título === seçãoSelecionada), 0)
   );
@@ -39,7 +37,7 @@
         aria-hidden="true"
       ></span>
       {#each seções as seção}
-        {@const Ícone = ícones[seção.ícone]}
+        {@const Ícone = seção.ícone}
         <button
           type="button"
           class="botao-secao"
@@ -50,7 +48,10 @@
           data-título={seção.título}
         >
           {#if Ícone}
-            <Ícone size={20} strokeWidth={2} />
+            <Ícone
+              size={20}
+              weight={seção.título === seçãoSelecionada ? 'fill' : 'regular'}
+            />
           {/if}
         </button>
       {/each}
