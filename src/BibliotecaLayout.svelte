@@ -36,6 +36,7 @@
           type="button"
           class="botao-secao"
           class:selecionada={seção.título === seçãoSelecionada}
+          onclick={() => seçãoSelecionada = seção.título}
           aria-label={seção.título}
           aria-current={seção.título === seçãoSelecionada ? 'page' : undefined}
           data-título={seção.título}
