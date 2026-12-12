@@ -1,13 +1,28 @@
 {
   "name": "biblioteca-layout",
-  "private": true,
+  "private": false,
   "version": "0.0.0",
   "type": "module",
+  "svelte": "./dist/BibliotecaLayout.svelte",
+  "exports": {
+    ".": {
+      "types": "./dist/BibliotecaLayout.d.ts",
+      "svelte": "./dist/BibliotecaLayout.svelte",
+      "import": "./dist/biblioteca-layout.js"
+    },
+    "./biblioteca-layout.css": "./dist/biblioteca-layout.css"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "vite --host",
-    "build": "vite build",
+    "build": "npm run build:css && vite build && npm run build:package",
+    "build:css": "mkdir -p dist && sass src/biblioteca-layout.scss dist/biblioteca-layout.css --no-source-map",
+    "build:package": "cp src/BibliotecaLayout.svelte dist/BibliotecaLayout.svelte && sed -i 's|./biblioteca-layout.scss|./biblioteca-layout.css|' dist/BibliotecaLayout.svelte && cp src/BibliotecaLayout.d.ts dist/BibliotecaLayout.d.ts",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json"
+    "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
